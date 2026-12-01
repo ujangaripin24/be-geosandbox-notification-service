@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notif-service
+  namespace: geosandbox
+  labels:
+    app: notif-service
+spec:
+  # 1 replica agar koneksi WebSocket (Socket.IO) tetap konsisten tanpa Redis adapter
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: notif-service
+  template:
+    metadata:
+      labels:
+        app: notif-service
+    spec:
+      containers:
+        - name: notif-service
+          image: be-geosandbox-notification-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3640
+          envFrom:
+            - secretRef:
+                name: notif-service-env
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "256Mi"
+              cpu: "300m"
+          readinessProbe:
+            httpGet:
+              path: /api/v1/notif/health
+              port: 3640
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/v1/notif/health
+              port: 3640
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
