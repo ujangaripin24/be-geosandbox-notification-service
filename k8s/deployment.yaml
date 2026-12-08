@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: notif-service
-  namespace: geosandbox
+  namespace: be-geosandbox-service
   labels:
     app: notif-service
 spec:
@@ -24,12 +24,15 @@ spec:
       containers:
         - name: notif-service
           image: be-geosandbox-notification-service:latest
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Never
           ports:
             - containerPort: 3640
           envFrom:
+            - configMapRef:
+                name: notif-service-secret
+                optional: true
             - secretRef:
-                name: notif-service-env
+                name: notif-service-secret
           resources:
             requests:
               memory: "64Mi"
